@@ -52,3 +52,7 @@ CI 46876073434 pasó en Ubuntu, pero Windows reportó diez archivos TypeScript c
 ## Historial
 
 La entrega inicial solo ejecutó pruebas simuladas del SDK; PR #1 corrigió checkout SHA-256; PR #2 corrigió empaquetado local y visibilidad asíncrona del SO. Las ejecuciones anteriores fallidas permanecen en GitHub.
+
+## Cierre automatizado de A
+
+[main 46892029395](https://github.com/ferchd/besk/actions/runs/46892029395) aprobó Windows y Ubuntu con formato canónico, lockfiles y pruebas nativas. La prueba física sigue parcial (#4). El mantenedor indicó continuar mediante PR encadenados, cada uno con CI verde antes del siguiente; las fusiones y validación física se harán conjuntamente. No se considera completada la validación física.

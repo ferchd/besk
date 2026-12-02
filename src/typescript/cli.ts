@@ -31,7 +31,7 @@ function packSdk(vendor: string): string {
     mkdirSync(sdk, { recursive: true });
     // Only the public runtime and its implementation; no development dependencies,
     // lifecycle scripts, source checkout, Rust build output or tests in the consumer.
-    for (const name of ["index.ts", "native.ts", "window.ts"]) {
+    for (const name of ["index.ts", "native.ts", "window.ts", "dialog.ts"]) {
       copyFileSync(resolve(root, "src/typescript", name), resolve(sdk, name));
     }
     copyFileSync(binary, resolve(staging, "besk_native.node"));

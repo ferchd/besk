@@ -5,9 +5,12 @@ use napi_derive::napi;
 #[cfg(any(target_os = "windows", target_os = "linux"))]
 mod window;
 
+#[cfg(any(target_os = "windows", target_os = "linux"))]
+mod dialog;
+
 #[napi]
 pub fn abi_version() -> u32 {
-    1
+    2
 }
 
 #[napi]
@@ -35,4 +38,12 @@ pub fn poll_events() -> napi::Result<String> {
     {
         Ok("[]".into())
     }
+}
+
+#[cfg(any(target_os = "windows", target_os = "linux"))]
+#[napi]
+pub fn open_dialog(
+    message: String,
+) -> napi::Result<napi::bindgen_prelude::AsyncTask<dialog::DialogTask>> {
+    dialog::task(&message)
 }

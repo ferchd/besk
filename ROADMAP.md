@@ -16,8 +16,8 @@ Objetivo final: competir con Electron, Tauri, BunElectron y, para casos adecuado
 
 | Incremento | Alcance | Estado |
 |---|---|---|
-| A | Window: crear/mostrar/ocultar, tamaño/posición, marco, estados, múltiples ventanas, eventos, cierre | integración nativa y consumidor verificados en CI; cierre de calidad y manual pendiente |
-| B | Dialog: selector de archivos/carpetas, guardar y confirmaciones | pendiente; elegir API asíncrona sin bloqueo |
+| A | Window: crear/mostrar/ocultar, tamaño/posición, marco, estados, múltiples ventanas, eventos, cierre | CI verde con lockfiles y formato; validación física parcial |
+| B | Dialog: selector de archivos/carpetas, guardar y confirmaciones | implementación inicial; CI pendiente |
 | C | WebView: HTML local, navegación y marco personalizado con zonas drag y botones | pendiente |
 | D | Panel: superficies hijas, composición y layout; validar necesidad frente a DOM | pendiente |
 | E | Puente seguro renderer-Bun, eventos, aislamiento y permisos | pendiente |
@@ -53,4 +53,4 @@ Referencia: [main 46874825844](https://github.com/ferchd/besk/actions/runs/46874
 | Revisión de errores y recursos | Revisada; limitaciones documentadas |
 | Cierre manual en escritorio físico | Windows: apertura y redimensionado comprobados por el mantenedor, con defecto visual no bloqueante [#4](https://github.com/ferchd/besk/issues/4); resto de comprobaciones y Linux físico pendientes |
 
-No confundir cierre externo automatizado con interacción humana en un escritorio físico. No cerrar A ni empezar B hasta satisfacer los criterios pendientes. macOS y Wayland nativo no son objetivos de A.
+No confundir cierre externo automatizado con interacción humana en un escritorio físico. El mantenedor autoriza encadenar incrementos tras CI verde, sin fusionarlos; las validaciones físicas se completarán conjuntamente después. No declarar una comprobación física aprobada sin evidencia. macOS y Wayland nativo no son objetivos de A.

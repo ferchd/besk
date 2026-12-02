@@ -30,7 +30,8 @@
     "check": "bun run typecheck && bun run lint && bun run test && bun run lint:rust && bun run test:rust",
     "test:native:lifecycle": "bun tests/integration/window.lifecycle.ts",
     "test:native:package": "bun tests/integration/package.smoke.ts",
-    "metrics:native": "bun tests/integration/window.metrics.ts"
+    "metrics:native": "bun tests/integration/window.metrics.ts",
+    "test:native:dialog": "bun tests/integration/dialog.smoke.ts"
   },
   "devDependencies": {
     "@types/bun": "1.3.3",
