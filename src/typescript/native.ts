@@ -6,6 +6,7 @@ export interface NativeBinding {
   abiVersion(): number;
   dispatch(message: string): string;
   pollEvents(): string;
+  openDialog?(message: string): Promise<string>;
 }
 
 export interface NativeEvent {
@@ -24,7 +25,8 @@ export function loadNative(): NativeBinding {
   const require = createRequire(import.meta.url);
   const path = fileURLToPath(new URL("../../besk_native.node", import.meta.url));
   const addon = require(path) as NativeBinding;
-  if (addon.abiVersion() !== 1) throw new Error("Besk native ABI mismatch; rebuild the addon.");
+  if (addon.abiVersion() !== 2 || typeof addon.openDialog !== "function")
+    throw new Error("Besk native ABI mismatch; rebuild the addon.");
   binding = addon;
   return binding;
 }
