@@ -108,7 +108,7 @@ Las pruebas Rust se enlazan exclusivamente con `#[cfg(test)]` desde el módulo c
 | `bun run smoke:native` | Dos ventanas nativas con ciclo de vida real |
 | `bun run check` | Tipos, linters y unit tests |
 
-Husky configura pre-commit (lint-staged, tipos y rustfmt) y pre-push (check). GitHub Actions define la matriz Windows/Linux, compila el addon y ejecuta la prueba gráfica. El workflow de main [46871785782](https://github.com/ferchd/besk/actions/runs/46871785782) aprobó el smoke básico en Windows y Linux/X11. Los lockfiles generados en CI se incorporan al repositorio y se exige instalación congelada. Rust se fija a 1.100.1; los cambios están sujetos al nuevo CI. El formateo integral del código versionado está pendiente; CI genera un parche verificable. No se han instalado node_modules ni crates en este entorno.
+Husky configura pre-commit (lint-staged, tipos y rustfmt) y pre-push (check). GitHub Actions define la matriz Windows/Linux, compila el addon y ejecuta la prueba gráfica. El workflow de main [46871785782](https://github.com/ferchd/besk/actions/runs/46871785782) aprobó el smoke básico en Windows y Linux/X11. Los lockfiles generados en CI se incorporan al repositorio y se exige instalación congelada. Rust se fija a 1.100.1; los cambios están sujetos al nuevo CI. El formateo canónico se aplicó desde un parche generado por las herramientas reales de CI; el workflow exige format:check. No se han instalado node_modules ni crates en este entorno.
 
 Ver [ROADMAP.md](ROADMAP.md) y [VALIDATION.md](VALIDATION.md). Licencia del proyecto aún no definida; no se presupone permiso de redistribución.
 

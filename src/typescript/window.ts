@@ -1,7 +1,13 @@
 import { loadNative, type NativeBinding, type NativeEvent } from "./native.ts";
 
-export interface Size { width: number; height: number }
-export interface Position { x: number; y: number }
+export interface Size {
+  width: number;
+  height: number;
+}
+export interface Position {
+  x: number;
+  y: number;
+}
 export interface WindowOptions {
   title?: string;
   width?: number;
@@ -20,7 +26,8 @@ type Handler = (value: never) => void;
 type EventKind = keyof WindowEvents;
 
 function integer(value: number, min: number, max: number, name: string): number {
-  if (!Number.isInteger(value) || value < min || value > max) throw new RangeError(`Invalid ${name}`);
+  if (!Number.isInteger(value) || value < min || value > max)
+    throw new RangeError(`Invalid ${name}`);
   return value;
 }
 function validateTitle(title: string): string {
@@ -74,7 +81,11 @@ export class WindowRuntime {
       if (this.timer) clearInterval(this.timer);
       this.timer = undefined;
       this.windows.clear();
-      try { this.native.dispatch('{"op":"shutdown"}'); } catch { /* native loop may already be gone */ }
+      try {
+        this.native.dispatch('{"op":"shutdown"}');
+      } catch {
+        /* native loop may already be gone */
+      }
       throw this.failure;
     }
     for (const event of events) this.windows.get(event.id)?.(event);
@@ -83,7 +94,11 @@ export class WindowRuntime {
     if (this.timer) clearInterval(this.timer);
     this.timer = undefined;
     this.windows.clear();
-    try { this.native.dispatch('{"op":"shutdown"}'); } catch { /* exiting */ }
+    try {
+      this.native.dispatch('{"op":"shutdown"}');
+    } catch {
+      /* exiting */
+    }
   }
 }
 
@@ -99,7 +114,10 @@ function getRuntime(): WindowRuntime {
 export class Window {
   private closed = false;
   private readonly listeners = new Map<EventKind, Set<Handler>>();
-  private constructor(private readonly runtime: WindowRuntime, private readonly id: number) {
+  private constructor(
+    private readonly runtime: WindowRuntime,
+    private readonly id: number,
+  ) {
     runtime.attach(id, (event) => this.receive(event));
   }
 
@@ -125,8 +143,13 @@ export class Window {
   }
   private emit(kind: EventKind, data: unknown): void {
     for (const listener of [...(this.listeners.get(kind) ?? [])]) {
-      try { listener((data ?? undefined) as never); }
-      catch (error) { queueMicrotask(() => { throw error; }); }
+      try {
+        listener((data ?? undefined) as never);
+      } catch (error) {
+        queueMicrotask(() => {
+          throw error;
+        });
+      }
     }
   }
   private finish(): void {
@@ -137,34 +160,65 @@ export class Window {
     this.listeners.clear();
   }
 
-  Show(): this { return this.change("show"); }
-  Hide(): this { return this.change("hide"); }
+  Show(): this {
+    return this.change("show");
+  }
+  Hide(): this {
+    return this.change("hide");
+  }
   Close(): void {
     if (this.closed) return;
     // Native close is idempotent even when the OS has already closed the window.
     this.call<null>("close");
     this.finish();
   }
-  SetTitle(title: string): this { return this.change("setTitle", { title: validateTitle(title) }); }
+  SetTitle(title: string): this {
+    return this.change("setTitle", { title: validateTitle(title) });
+  }
   SetSize(width: number, height: number): this {
-    return this.change("setSize", { width: integer(width, 1, 16384, "width"), height: integer(height, 1, 16384, "height") });
+    return this.change("setSize", {
+      width: integer(width, 1, 16384, "width"),
+      height: integer(height, 1, 16384, "height"),
+    });
   }
   SetPosition(x: number, y: number): this {
-    return this.change("setPosition", { x: integer(x, -2147483648, 2147483647, "x"), y: integer(y, -2147483648, 2147483647, "y") });
+    return this.change("setPosition", {
+      x: integer(x, -2147483648, 2147483647, "x"),
+      y: integer(y, -2147483648, 2147483647, "y"),
+    });
   }
-  SetFrame(enabled: boolean): this { return this.change("setFrame", { enabled: bool(enabled, "frame") }); }
-  Center(): this { return this.change("center"); }
-  Minimize(): this { return this.change("minimize"); }
-  Maximize(): this { return this.change("maximize"); }
-  Restore(): this { return this.change("restore"); }
-  GetSize(): Size { return this.call<Size>("getSize"); }
-  GetPosition(): Position { return this.call<Position>("getPosition"); }
-  IsVisible(): boolean { return this.call<boolean>("isVisible"); }
+  SetFrame(enabled: boolean): this {
+    return this.change("setFrame", { enabled: bool(enabled, "frame") });
+  }
+  Center(): this {
+    return this.change("center");
+  }
+  Minimize(): this {
+    return this.change("minimize");
+  }
+  Maximize(): this {
+    return this.change("maximize");
+  }
+  Restore(): this {
+    return this.change("restore");
+  }
+  GetSize(): Size {
+    return this.call<Size>("getSize");
+  }
+  GetPosition(): Position {
+    return this.call<Position>("getPosition");
+  }
+  IsVisible(): boolean {
+    return this.call<boolean>("isVisible");
+  }
   On<E extends EventKind>(event: E, handler: (value: WindowEvents[E]) => void): this {
     if (this.closed) throw new Error("Window is closed");
     if (typeof handler !== "function") throw new TypeError("Expected event listener");
     let handlers = this.listeners.get(event);
-    if (!handlers) { handlers = new Set(); this.listeners.set(event, handlers); }
+    if (!handlers) {
+      handlers = new Set();
+      this.listeners.set(event, handlers);
+    }
     handlers.add(handler as Handler);
     return this;
   }

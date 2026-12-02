@@ -28,14 +28,14 @@ Los lockfiles provienen de los artefactos del PR #2, Windows 15599454891 y Linux
 - bun.lock SHA-256: 1e761e3cd0e674b9f60328ef889aad5ad5e842f20014d493807ff7ebe55862b2
 - Cargo.lock SHA-256: dd9799f701d83c603da1d75cd75202ac7a281052b488037e30543a7499239934
 
-CI pasa a bun install --frozen-lockfile y Cargo a --locked. Rust se fija a 1.100.1, observado en main. El nuevo CI debe confirmar estos cambios. El formateo se genera con herramientas reales en CI, se verifica sobre la copia formateada y se publica un parche para aplicar; no se presenta como ya aplicado al código versionado.
+CI pasa a bun install --frozen-lockfile y Cargo a --locked. Rust se fija a 1.100.1, observado en main. El nuevo CI debe confirmar estos cambios. El parche de formato se generó con Prettier y rustfmt en [CI 46875704234](https://github.com/ferchd/besk/actions/runs/46875704234); el ZIP 15600338081 fue verificado contra su SHA-256 80c3202baadd1db8b2397d0525426796b1b531e4de684c96ae0efe9354bf893d. Se aplicó cada hunk contra su contexto original en diez archivos. CI ahora exige bun run format:check sobre el código versionado. Confirmación del nuevo commit pendiente.
 
 ## Revisión de recursos y errores
 
 - Hilo UI dedicado, handles Rust, espera acotada: las llamadas pueden bloquear hasta el timeout.
 - Close idempotente, listeners descartados al cerrar, eventos obsoletos descartados por Rust. Cierre externo, repetido, apertura desde listener y 100 ciclos comprobados. No demuestra ausencia de fugas a largo plazo.
 - Polling de 32 ms provisional; no se ha medido latencia de eventos p95 ni recuperación tras pánico. OnceLock no permite reiniciar runtime tras fallo; reiniciar proceso es la recuperación. macOS y Wayland nativo fuera de A.
-- No se prueba primer frame, todos los cambios de estado ni geometría exacta en todos los gestores. Prueba física y normalización de formato pendientes.
+- No se prueba primer frame, todos los cambios de estado ni geometría exacta en todos los gestores. Prueba física pendiente; formato aplicado, comprobación CI pendiente.
 
 ## Verificación manual pendiente
 

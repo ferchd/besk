@@ -13,9 +13,17 @@ function fixture() {
       calls.push(command);
       return command.op === "getSize" ? '{"width":800,"height":600}' : "null";
     },
-    pollEvents: () => { const value = JSON.stringify(events); events = []; return value; },
+    pollEvents: () => {
+      const value = JSON.stringify(events);
+      events = [];
+      return value;
+    },
   };
-  return { runtime: new WindowRuntime(fake), calls, push: (event: NativeEvent) => events.push(event) };
+  return {
+    runtime: new WindowRuntime(fake),
+    calls,
+    push: (event: NativeEvent) => events.push(event),
+  };
 }
 test("validates options before loading the addon", () => {
   assert.throws(() => Window.Create({ width: 0 }), /width/);
@@ -60,13 +68,17 @@ test("Window methods return the same instance and getters return values without 
       { op: "show", id: 17 },
     ]);
     assert.deepEqual(window.GetSize(), { width: 800, height: 600 });
-  } finally { window.Close(); }
+  } finally {
+    window.Close();
+  }
 });
 test("close is terminal, emitted once, and detaches from native events", () => {
   const { runtime, calls, push } = fixture();
   const window = Reflect.construct(Window, [runtime, 18]) as Window;
   let closed = 0;
-  window.On("close", () => { closed++; });
+  window.On("close", () => {
+    closed++;
+  });
   push({ id: 18, kind: "close", data: null });
   runtime.drain();
   window.Close();

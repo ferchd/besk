@@ -48,20 +48,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libx11-dev libxi-dev libxrandr-dev libxkbcommon-dev libxkbcommon-x11-dev libxcursor-dev libxinerama-dev xvfb xauth openbox wmctrl
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
-      - name: Generate canonical formatting patch
-        shell: bash
-        run: |
-          set -euo pipefail
-          bun run format
-          bun run format:check
-          git diff -- src tests > window-format.patch
-          git restore -- src tests
-      - name: Upload formatting patch
-        uses: actions/upload-artifact@v4
-        with:
-          name: besk-format-patch-${{ runner.os }}
-          path: window-format.patch
-          if-no-files-found: error
+      - name: Check canonical source formatting
+        run: bun run format:check
       - run: bun run check
       - run: bun run build:release
       - run: bun src/typescript/cli.ts doctor

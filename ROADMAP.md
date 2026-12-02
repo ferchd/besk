@@ -46,7 +46,7 @@ Referencia: [main 46874825844](https://github.com/ferchd/besk/actions/runs/46874
 |---|---|
 | Instalación real, lint, tipos y unit tests | Verificado en main |
 | Lockfiles Bun y Cargo | Recuperados de CI; ambos sistemas generaron bytes idénticos; incorporados, nuevo CI congelado pendiente |
-| Formato integral | Pendiente de aplicar y exigir diff cero; CI captura un parche reproducible |
+| Formato integral | Parche generado por Prettier y rustfmt aplicado; CI exige formato canónico, confirmación pendiente |
 | Build Windows y Linux, ABI, smoke | Verificado |
 | Eventos, cierre externo, 100 ciclos, reentrancia, consumidor | Verificado |
 | CPU, RSS, primera creación y Show, latencia p50/p95 | Registrado en VALIDATION.md; no es arranque completo ni primer frame |

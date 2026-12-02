@@ -19,7 +19,9 @@ pub fn dispatch(message: String) -> napi::Result<String> {
     #[cfg(not(any(target_os = "windows", target_os = "linux")))]
     {
         let _ = message;
-        Err(napi::Error::from_reason("Besk Window: unsupported platform"))
+        Err(napi::Error::from_reason(
+            "Besk Window: unsupported platform",
+        ))
     }
 }
 
