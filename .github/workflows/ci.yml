@@ -12,7 +12,23 @@ jobs:
     env:
       HUSKY: 0
     steps:
-      - uses: actions/checkout@v4
+      # Fetch the named event ref rather than requesting an unadvertised object directly.
+      # For pull_request this is refs/pull/<number>/merge, not the unmerged PR head.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4, resolved in prior CI
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify checked-out event commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual="$(git rev-parse HEAD)"
+          if [[ "$actual" != "$GITHUB_SHA" ]]; then
+            echo "::error::Event ref moved or checkout returned an unexpected commit. Expected $GITHUB_SHA, got $actual."
+            exit 1
+          fi
+          git log -1 --format='%H'
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.3.3
