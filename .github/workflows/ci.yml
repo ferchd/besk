@@ -49,17 +49,42 @@ jobs:
       - run: bun run check
       - run: bun run build:release
       - run: bun src/typescript/cli.ts doctor
-      - if: runner.os == 'Linux'
-        run: xvfb-run -a sh -c 'openbox >/tmp/besk-wm.log 2>&1 & sleep 1; bun run smoke:native && bun run test:native:lifecycle && bun run test:native:package && bun run metrics:native'
-      - if: runner.os == 'Windows'
+      - name: Native window smoke
+        shell: bash
         run: |
-          bun run smoke:native
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          bun run test:native:lifecycle
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          bun run test:native:package
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          bun run metrics:native
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            xvfb-run -a sh -c 'openbox >/tmp/besk-wm.log 2>&1 & sleep 1; exec bun run smoke:native'
+          else
+            bun run smoke:native
+          fi
+      - name: Native lifecycle and 100 cycles
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            xvfb-run -a sh -c 'openbox >/tmp/besk-wm.log 2>&1 & sleep 1; exec bun run test:native:lifecycle'
+          else
+            bun run test:native:lifecycle
+          fi
+      - name: External application package
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            xvfb-run -a sh -c 'openbox >/tmp/besk-wm.log 2>&1 & sleep 1; exec bun run test:native:package'
+          else
+            bun run test:native:package
+          fi
+      - name: Native performance metrics
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            xvfb-run -a sh -c 'openbox >/tmp/besk-wm.log 2>&1 & sleep 1; exec bun run metrics:native'
+          else
+            bun run metrics:native
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: besk-native-${{ runner.os }}

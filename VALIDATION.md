@@ -36,3 +36,7 @@ No hay evidencia de compilación Rust o ejecución gráfica. No declarar que Win
 - Chequeo estricto TypeScript con tipos Node locales: aprobado, incluyendo las nuevas rutas de pruebas.
 - Las dos pruebas unitarias Rust conservan acceso a símbolos privados mediante un módulo externo condicionado a `cfg(test)`. Su compilación y el smoke nativo siguen pendientes por falta de Cargo y Bun.
 - Los comandos públicos, los hooks y CI mantienen su interfaz; los scripts, las rutas de importación y las reglas de análisis incluyen `tests/`.
+
+## PR #2: diagnóstico de integración del consumidor
+
+La ejecución [46873037276](https://github.com/ferchd/besk/actions/runs/46873037276) aprobó en ambos sistemas tipos, linters, pruebas unitarias, compilación Release, ABI, smoke y ciclo de vida (incluidos eventos de SO y 100 ventanas). Falló la aplicación externa: Windows EBUSY al instalar la dependencia de carpeta local; Ubuntu comprobó visibilidad antes de que X11 aplicara Show(). Se sustituye la dependencia de carpeta por un tarball autocontenido del SDK para la plataforma actual y se espera hasta 5 s por visibilidad, sin cambiar la semántica pública de Show(). La nueva prueba verifica el hash del addon instalado y que no se resuelve al checkout. La corrección, las métricas y los lockfiles aún requieren evidencia de CI.

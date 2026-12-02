@@ -45,7 +45,7 @@ bun install
 bun run dev
 ```
 
-El generador crea una aplicación genérica de una ventana, no un clon SQL. Para este incremento usa una dependencia `file:` que apunta al checkout local de Besk, que debe estar compilado antes de instalar la app. Si mueves Besk, actualiza la ruta y reinstala. `besk doctor` carga el addon y comprueba su ABI; no crea ventanas. No se ofrece empaquetado de aplicaciones todavía. En la máquina local se puede ejecutar el generador sin link mediante `bun /ruta/besk/src/typescript/cli.ts create nombre`.
+El generador crea una aplicación genérica de una ventana, no un clon SQL. Para este incremento Besk debe estar compilado antes de ejecutar `create`. El generador empaqueta una copia local del SDK y del addon nativo en `vendor/besk-0.1.0.tgz` y declara una dependencia `file:` relativa al archivo. La app no depende de la ruta del checkout ni instala las dependencias de desarrollo de Besk. El paquete corresponde al sistema operativo y arquitectura donde se generó; no es todavía un mecanismo de distribución multiplataforma. `besk doctor` carga el addon y comprueba su ABI; no crea ventanas. No se ofrece empaquetado de aplicaciones todavía. En la máquina local se puede ejecutar el generador sin link mediante `bun /ruta/besk/src/typescript/cli.ts create nombre`.
 
 ## API Window
 
@@ -115,7 +115,7 @@ Ver [ROADMAP.md](ROADMAP.md) y [VALIDATION.md](VALIDATION.md). Licencia del proy
 ### Verificación ampliada del incremento A
 
 - `bun run test:native:lifecycle`: eventos nativos, cierre solicitado externamente, 100 ciclos y reentrancia. Linux requiere `wmctrl` y un gestor de ventanas X11.
-- `bun run test:native:package`: genera e instala una app externa mediante `file:` y usa el export público `besk` para abrir y cerrar una ventana.
+- `bun run test:native:package`: genera e instala una app externa mediante un tarball local `file:` y usa el export público `besk` para abrir y cerrar una ventana.
 - `bun run metrics:native`: genera `window-metrics.json` con latencia p50/p95 de GetSize, tiempo de primera creación + Show (no arranque completo ni primer frame), RSS y CPU del proceso Bun en reposo. No establece umbrales ni compara competidores.
 
 Los nuevos checks se deben verificar en CI antes de cerrar el incremento A. El cierre externo automatizado no reemplaza una prueba manual en un escritorio físico.
