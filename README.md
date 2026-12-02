@@ -1,6 +1,6 @@
 # Besk — 0.1.0 (en desarrollo)
 
-Besk es una biblioteca de escritorio para Bun y TypeScript. Rust proporciona las operaciones nativas; no hay Electron, Tauri, servidor HTTP, proceso auxiliar ni código de cliente SQL en esta iteración. La versión sigue siendo 0.1.0: **no es una release estable ni un MVP gráfico verificado**.
+Besk es una biblioteca de escritorio para Bun y TypeScript. Rust proporciona las operaciones nativas; no hay Electron, Tauri, servidor HTTP, proceso auxiliar ni código de cliente SQL en esta iteración. La versión sigue siendo 0.1.0: **no es una release estable; integración Window básica verificada en CI**.
 
 ## Primer incremento: Window
 
@@ -45,7 +45,7 @@ bun install
 bun run dev
 ```
 
-El generador crea una aplicación genérica de una ventana, no un clon SQL. Para este incremento usa una dependencia `file:` que apunta al checkout local de Besk, que debe estar compilado antes de instalar la app. Si mueves Besk, actualiza la ruta y reinstala. `besk doctor` carga el addon y comprueba su ABI; no crea ventanas. No se ofrece empaquetado de aplicaciones todavía. En la máquina local se puede ejecutar el generador sin link mediante `bun /ruta/besk/src/typescript/cli.ts create nombre`.
+El generador crea una aplicación genérica de una ventana, no un clon SQL. Para este incremento Besk debe estar compilado antes de ejecutar `create`. El generador empaqueta una copia local del SDK y del addon nativo en `vendor/besk-0.1.0.tgz` y declara una dependencia `file:` relativa al archivo. La app no depende de la ruta del checkout ni instala las dependencias de desarrollo de Besk. El paquete corresponde al sistema operativo y arquitectura donde se generó; no es todavía un mecanismo de distribución multiplataforma. `besk doctor` carga el addon y comprueba su ABI; no crea ventanas. No se ofrece empaquetado de aplicaciones todavía. En la máquina local se puede ejecutar el generador sin link mediante `bun /ruta/besk/src/typescript/cli.ts create nombre`.
 
 ## API Window
 
@@ -108,6 +108,14 @@ Las pruebas Rust se enlazan exclusivamente con `#[cfg(test)]` desde el módulo c
 | `bun run smoke:native` | Dos ventanas nativas con ciclo de vida real |
 | `bun run check` | Tipos, linters y unit tests |
 
-Husky configura pre-commit (lint-staged, tipos y rustfmt) y pre-push (check). GitHub Actions define la matriz Windows/Linux, compila el addon y ejecuta la prueba gráfica. No se ha ejecutado el workflow. La configuración está presente, pero no se han resuelto dependencias ni generado los lockfiles `bun.lock` y `Cargo.lock`; deben generarse y versionarse al primer build exitoso. El formateo inicial de Rust/TS está pendiente de las herramientas reales. No se han instalado node_modules ni crates en este entorno.
+Husky configura pre-commit (lint-staged, tipos y rustfmt) y pre-push (check). GitHub Actions define la matriz Windows/Linux, compila el addon y ejecuta la prueba gráfica. El workflow de main [46871785782](https://github.com/ferchd/besk/actions/runs/46871785782) aprobó el smoke básico en Windows y Linux/X11. Los lockfiles se generan en CI pero todavía deben incorporarse al repositorio. El formateo inicial de Rust/TS está pendiente de las herramientas reales. No se han instalado node_modules ni crates en este entorno.
 
 Ver [ROADMAP.md](ROADMAP.md) y [VALIDATION.md](VALIDATION.md). Licencia del proyecto aún no definida; no se presupone permiso de redistribución.
+
+### Verificación ampliada del incremento A
+
+- `bun run test:native:lifecycle`: eventos nativos, cierre solicitado externamente, 100 ciclos y reentrancia. Linux requiere `wmctrl` y un gestor de ventanas X11.
+- `bun run test:native:package`: genera e instala una app externa mediante un tarball local `file:` y usa el export público `besk` para abrir y cerrar una ventana.
+- `bun run metrics:native`: genera `window-metrics.json` con latencia p50/p95 de GetSize, tiempo de primera creación + Show (no arranque completo ni primer frame), RSS y CPU del proceso Bun en reposo. No establece umbrales ni compara competidores.
+
+Los nuevos checks se deben verificar en CI antes de cerrar el incremento A. El cierre externo automatizado no reemplaza una prueba manual en un escritorio físico.

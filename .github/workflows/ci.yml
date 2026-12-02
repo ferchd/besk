@@ -44,16 +44,56 @@ jobs:
         with:
           components: rustfmt, clippy
       - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libx11-dev libxi-dev libxrandr-dev libxkbcommon-dev libxkbcommon-x11-dev libxcursor-dev libxinerama-dev xvfb xauth openbox
+        run: sudo apt-get update && sudo apt-get install -y libx11-dev libxi-dev libxrandr-dev libxkbcommon-dev libxkbcommon-x11-dev libxcursor-dev libxinerama-dev xvfb xauth openbox wmctrl
       - run: bun install
       - run: bun run check
       - run: bun run build:release
       - run: bun src/typescript/cli.ts doctor
-      - if: runner.os == 'Linux'
-        run: xvfb-run -a sh -c 'openbox >/tmp/besk-wm.log 2>&1 & bun run smoke:native'
-      - if: runner.os == 'Windows'
-        run: bun run smoke:native
+      - name: Native window smoke
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            xvfb-run -a sh -c 'openbox >/tmp/besk-wm.log 2>&1 & sleep 1; exec bun run smoke:native'
+          else
+            bun run smoke:native
+          fi
+      - name: Native lifecycle and 100 cycles
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            xvfb-run -a sh -c 'openbox >/tmp/besk-wm.log 2>&1 & sleep 1; exec bun run test:native:lifecycle'
+          else
+            bun run test:native:lifecycle
+          fi
+      - name: External application package
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            xvfb-run -a sh -c 'openbox >/tmp/besk-wm.log 2>&1 & sleep 1; exec bun run test:native:package'
+          else
+            bun run test:native:package
+          fi
+      - name: Native performance metrics
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            xvfb-run -a sh -c 'openbox >/tmp/besk-wm.log 2>&1 & sleep 1; exec bun run metrics:native'
+          else
+            bun run metrics:native
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: besk-native-${{ runner.os }}
           path: besk_native.node
+      - uses: actions/upload-artifact@v4
+        with:
+          name: besk-window-evidence-${{ runner.os }}
+          path: |
+            window-metrics.json
+            bun.lock
+            Cargo.lock
+          if-no-files-found: error
