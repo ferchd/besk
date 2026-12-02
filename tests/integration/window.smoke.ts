@@ -3,10 +3,19 @@ import assert from "node:assert/strict";
 
 // Real desktop smoke test; no mocks, no browser, no headless fallback.
 const first = Window.Create({ title: "Besk native smoke A", width: 640, height: 480 });
-const second = Window.Create({ title: "Besk native smoke B", width: 320, height: 240, frame: false });
+const second = Window.Create({
+  title: "Besk native smoke B",
+  width: 320,
+  height: 240,
+  frame: false,
+});
 let closed = 0;
-first.On("close", () => { closed++; });
-second.On("close", () => { closed++; });
+first.On("close", () => {
+  closed++;
+});
+second.On("close", () => {
+  closed++;
+});
 try {
   first.Show().SetTitle("Besk native smoke renamed").SetSize(640, 480);
   second.Show().SetFrame(true);

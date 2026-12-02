@@ -1,3 +1,11 @@
 * text=auto
 .husky/* text eol=lf
 *.sh text eol=lf
+*.ts text eol=lf
+*.rs text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf
+*.toml text eol=lf
+*.lock text eol=lf
+*.yml text eol=lf
+*.md text eol=lf

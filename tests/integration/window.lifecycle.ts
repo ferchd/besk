@@ -18,9 +18,13 @@ let closes = 0;
 let removed = 0;
 const resized: { width: number; height: number }[] = [];
 const moved: { x: number; y: number }[] = [];
-const removedListener = () => { removed++; };
+const removedListener = () => {
+  removed++;
+};
 try {
-  window.On("close", () => { closes++; });
+  window.On("close", () => {
+    closes++;
+  });
   window.On("resize", (size) => resized.push(size));
   window.On("move", (position) => moved.push(position));
   window.On("resize", removedListener).Off("resize", removedListener);
@@ -28,7 +32,11 @@ try {
   window.Show();
   await eventually(() => window.IsVisible(), "Window never became visible");
   window.SetSize(680, 420);
-  await eventually(() => resized.some((size) => Math.abs(size.width - 680) <= 2 && Math.abs(size.height - 420) <= 2), "OS resize event not delivered");
+  await eventually(
+    () =>
+      resized.some((size) => Math.abs(size.width - 680) <= 2 && Math.abs(size.height - 420) <= 2),
+    "OS resize event not delivered",
+  );
   assert.equal(removed, 0);
   window.SetPosition(120, 100);
   await eventually(() => moved.length > 0, "OS move event not delivered");
@@ -48,11 +56,26 @@ try {
   if (process.platform === "linux") {
     result = spawnSync("wmctrl", ["-F", "-c", title], { encoding: "utf8", timeout: 5000 });
   } else {
-    result = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command",
-      "$p = Get-Process -Id $env:BESK_TEST_PID; if ($p.MainWindowTitle -ne $env:BESK_TEST_TITLE) { exit 2 }; if (-not $p.CloseMainWindow()) { exit 3 }"],
-      { encoding: "utf8", timeout: 10000, env: { ...process.env, BESK_TEST_PID: String(process.pid), BESK_TEST_TITLE: title } });
+    result = spawnSync(
+      "powershell.exe",
+      [
+        "-NoProfile",
+        "-NonInteractive",
+        "-Command",
+        "$p = Get-Process -Id $env:BESK_TEST_PID; if ($p.MainWindowTitle -ne $env:BESK_TEST_TITLE) { exit 2 }; if (-not $p.CloseMainWindow()) { exit 3 }",
+      ],
+      {
+        encoding: "utf8",
+        timeout: 10000,
+        env: { ...process.env, BESK_TEST_PID: String(process.pid), BESK_TEST_TITLE: title },
+      },
+    );
   }
-  assert.equal(result.status, 0, `OS close request failed: ${String(result.stderr)} ${String(result.error ?? "")}`);
+  assert.equal(
+    result.status,
+    0,
+    `OS close request failed: ${String(result.stderr)} ${String(result.error ?? "")}`,
+  );
   await eventually(() => closes === 1, "Native close event was not delivered");
   window.Close();
   assert.equal(closes, 1);
@@ -65,7 +88,9 @@ try {
 for (let index = 0; index < 100; index++) {
   const next = Window.Create({ title: `Besk cycle ${index}`, width: 320, height: 240 });
   let closed = 0;
-  next.On("close", () => { closed++; });
+  next.On("close", () => {
+    closed++;
+  });
   try {
     next.Show();
     assert.ok(next.GetSize().width > 0);
@@ -81,9 +106,13 @@ for (let index = 0; index < 100; index++) {
 // Reentrant user callback: opening a replacement during close must retain its lifecycle.
 const first = Window.Create();
 let replacement: Window | undefined;
-first.On("close", () => { replacement = Window.Create().Show(); });
+first.On("close", () => {
+  replacement = Window.Create().Show();
+});
 first.Close();
 assert.ok(replacement);
 replacement.Close();
-console.log("Native lifecycle: OS resize/move/close, listener removal, 100 cycles and reentrant close passed.");
+console.log(
+  "Native lifecycle: OS resize/move/close, listener removal, 100 cycles and reentrant close passed.",
+);
 // No process.exit(): CI must observe natural exit.

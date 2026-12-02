@@ -39,7 +39,7 @@ try {
     rssVisibleWindowBytes: rssBefore,
     rssAfterIdleBytes: process.memoryUsage().rss,
     idleMs,
-    idleCpuPercentOfOneCore: (cpu.user + cpu.system) / (idleMs * 1000) * 100,
+    idleCpuPercentOfOneCore: ((cpu.user + cpu.system) / (idleMs * 1000)) * 100,
     getSize: { samples: samples.length, p50Ms: quantile(0.5), p95Ms: quantile(0.95) },
   };
   writeFileSync("window-metrics.json", JSON.stringify(report, null, 2) + "\n");

@@ -123,22 +123,35 @@ fn start() -> Result<Runtime, String> {
             });
             match result {
                 Ok(Ok(())) => {}
-                Ok(Err(error)) => { let _ = tx.try_send(Err(error)); }
-                Err(_) => { let _ = tx.try_send(Err("native UI thread panicked".into())); }
+                Ok(Err(error)) => {
+                    let _ = tx.try_send(Err(error));
+                }
+                Err(_) => {
+                    let _ = tx.try_send(Err("native UI thread panicked".into()));
+                }
             }
         })
         .map_err(|e| e.to_string())?;
-    let proxy = rx.recv_timeout(Duration::from_secs(10))
+    let proxy = rx
+        .recv_timeout(Duration::from_secs(10))
         .map_err(|e| format!("UI initialization: {e}"))??;
-    Ok(Runtime { proxy, events, failed: Mutex::new(false) })
+    Ok(Runtime {
+        proxy,
+        events,
+        failed: Mutex::new(false),
+    })
 }
 
 pub fn dispatch(message: &str) -> Result<String, String> {
-    if message.len() > 65536 { return Err("command too large".into()); }
+    if message.len() > 65536 {
+        return Err("command too large".into());
+    }
     let command: Command = serde_json::from_str(message).map_err(|e| e.to_string())?;
     let host = runtime()?;
     let mut failed = host.failed.lock().map_err(|_| "native state poisoned")?;
-    if *failed { return Err("native runtime unavailable; restart application".into()); }
+    if *failed {
+        return Err("native runtime unavailable; restart application".into());
+    }
     let (reply, receive) = mpsc::sync_channel(1);
     if host.proxy.send_event(Request { command, reply }).is_err() {
         *failed = true;
@@ -150,8 +163,13 @@ pub fn dispatch(message: &str) -> Result<String, String> {
             *failed = true;
             // A timed-out operation can still have executed. Fail closed, never retry implicitly.
             let (reply, _) = mpsc::sync_channel(1);
-            let _ = host.proxy.send_event(Request { command: Command::Shutdown, reply });
-            return Err(format!("native operation outcome uncertain: {error}; restart application"));
+            let _ = host.proxy.send_event(Request {
+                command: Command::Shutdown,
+                reply,
+            });
+            return Err(format!(
+                "native operation outcome uncertain: {error}; restart application"
+            ));
         }
     };
     serde_json::to_string(&result).map_err(|e| e.to_string())
@@ -173,7 +191,12 @@ struct Host {
 
 impl Host {
     fn new(events: Events) -> Self {
-        Self { next_id: 1, windows: HashMap::new(), ids: HashMap::new(), events }
+        Self {
+            next_id: 1,
+            windows: HashMap::new(),
+            ids: HashMap::new(),
+            events,
+        }
     }
 
     fn emit(&self, id: u32, kind: &'static str, data: Value) {
@@ -188,7 +211,9 @@ impl Host {
             if queue.len() >= EVENT_LIMIT {
                 if let Some(index) = queue.iter().position(|event| event.kind != "close") {
                     queue.remove(index);
-                } else if kind != "close" { return; }
+                } else if kind != "close" {
+                    return;
+                }
             }
             queue.push_back(Event { id, kind, data });
         }
@@ -196,17 +221,23 @@ impl Host {
 
     fn remove(&mut self, id: u32, notify: bool) -> Outcome {
         let Some(window) = self.windows.remove(&id) else {
-            if id > 0 && id < self.next_id { return Ok(Value::Null); }
+            if id > 0 && id < self.next_id {
+                return Ok(Value::Null);
+            }
             return Err("unknown window".into());
         };
         self.ids.remove(&window.id());
         drop(window);
-        if notify { self.emit(id, "close", Value::Null); }
+        if notify {
+            self.emit(id, "close", Value::Null);
+        }
         Ok(Value::Null)
     }
 
     fn window(&self, id: u32) -> Result<&Window, String> {
-        self.windows.get(&id).ok_or_else(|| "window is closed or unknown".into())
+        self.windows
+            .get(&id)
+            .ok_or_else(|| "window is closed or unknown".into())
     }
 
     fn execute(&mut self, event_loop: &ActiveEventLoop, command: Command) -> Outcome {
@@ -214,7 +245,9 @@ impl Host {
             Command::Create { options } => {
                 dimensions(options.width, options.height)?;
                 title_valid(&options.title)?;
-                if self.windows.len() >= LIMIT { return Err("window limit reached".into()); }
+                if self.windows.len() >= LIMIT {
+                    return Err("window limit reached".into());
+                }
                 let id = self.next_id;
                 self.next_id = id.checked_add(1).ok_or("window ID exhausted")?;
                 let attrs = Window::default_attributes()
@@ -245,20 +278,29 @@ impl Host {
             }
             Command::SetSize { id, width, height } => {
                 dimensions(width, height)?;
-                let _ = self.window(id)?.request_inner_size(LogicalSize::new(width, height));
+                let _ = self
+                    .window(id)?
+                    .request_inner_size(LogicalSize::new(width, height));
             }
-            Command::SetPosition { id, x, y } => self.window(id)?.set_outer_position(LogicalPosition::new(x, y)),
+            Command::SetPosition { id, x, y } => self
+                .window(id)?
+                .set_outer_position(LogicalPosition::new(x, y)),
             Command::SetFrame { id, enabled } => self.window(id)?.set_decorations(enabled),
             Command::Center { id } => {
                 let window = self.window(id)?;
-                let monitor = window.current_monitor().or_else(|| event_loop.primary_monitor())
+                let monitor = window
+                    .current_monitor()
+                    .or_else(|| event_loop.primary_monitor())
                     .ok_or("no monitor available")?;
                 let origin = monitor.position();
                 let area = monitor.size();
                 let size = window.outer_size();
                 let x = i64::from(origin.x) + (i64::from(area.width) - i64::from(size.width)) / 2;
                 let y = i64::from(origin.y) + (i64::from(area.height) - i64::from(size.height)) / 2;
-                window.set_outer_position(winit::dpi::PhysicalPosition::new(x.clamp(i64::from(i32::MIN), i64::from(i32::MAX)) as i32, y.clamp(i64::from(i32::MIN), i64::from(i32::MAX)) as i32));
+                window.set_outer_position(winit::dpi::PhysicalPosition::new(
+                    x.clamp(i64::from(i32::MIN), i64::from(i32::MAX)) as i32,
+                    y.clamp(i64::from(i32::MIN), i64::from(i32::MAX)) as i32,
+                ));
             }
             Command::Minimize { id } => self.window(id)?.set_minimized(true),
             Command::Maximize { id } => self.window(id)?.set_maximized(true),
@@ -274,10 +316,19 @@ impl Host {
             }
             Command::GetPosition { id } => {
                 let w = self.window(id)?;
-                let position = w.outer_position().map_err(|e| e.to_string())?.to_logical::<f64>(w.scale_factor());
+                let position = w
+                    .outer_position()
+                    .map_err(|e| e.to_string())?
+                    .to_logical::<f64>(w.scale_factor());
                 return Ok(json!({"x":position.x,"y":position.y}));
             }
-            Command::IsVisible { id } => return self.window(id)?.is_visible().map(|visible| json!(visible)).ok_or_else(|| "visibility not supported".into()),
+            Command::IsVisible { id } => {
+                return self
+                    .window(id)?
+                    .is_visible()
+                    .map(|visible| json!(visible))
+                    .ok_or_else(|| "visibility not supported".into())
+            }
             Command::Shutdown => {
                 self.windows.clear();
                 self.ids.clear();
@@ -296,20 +347,37 @@ impl ApplicationHandler<Request> for Host {
         let _ = request.reply.send(result);
     }
 
-    fn window_event(&mut self, _event_loop: &ActiveEventLoop, native_id: WindowId, event: WindowEvent) {
-        let Some(&id) = self.ids.get(&native_id) else { return; };
-        let Some(window) = self.windows.get(&id) else { return; };
+    fn window_event(
+        &mut self,
+        _event_loop: &ActiveEventLoop,
+        native_id: WindowId,
+        event: WindowEvent,
+    ) {
+        let Some(&id) = self.ids.get(&native_id) else {
+            return;
+        };
+        let Some(window) = self.windows.get(&id) else {
+            return;
+        };
         match event {
-            WindowEvent::CloseRequested | WindowEvent::Destroyed => { let _ = self.remove(id, true); }
+            WindowEvent::CloseRequested | WindowEvent::Destroyed => {
+                let _ = self.remove(id, true);
+            }
             WindowEvent::Resized(size) => {
                 let size = size.to_logical::<f64>(window.scale_factor());
-                self.emit(id, "resize", json!({"width":size.width,"height":size.height}));
+                self.emit(
+                    id,
+                    "resize",
+                    json!({"width":size.width,"height":size.height}),
+                );
             }
             WindowEvent::Moved(position) => {
                 let position = position.to_logical::<f64>(window.scale_factor());
                 self.emit(id, "move", json!({"x":position.x,"y":position.y}));
             }
-            WindowEvent::Focused(focused) => self.emit(id, if focused { "focus" } else { "blur" }, Value::Null),
+            WindowEvent::Focused(focused) => {
+                self.emit(id, if focused { "focus" } else { "blur" }, Value::Null)
+            }
             _ => {}
         }
     }
