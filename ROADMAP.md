@@ -16,7 +16,7 @@ Objetivo final: competir con Electron, Tauri, BunElectron y, para casos adecuado
 
 | Incremento | Alcance | Estado |
 |---|---|---|
-| A | Window: crear/mostrar/ocultar, tamaño/posición, marco, estados, múltiples ventanas, eventos, cierre | código escrito; integración nativa pendiente |
+| A | Window: crear/mostrar/ocultar, tamaño/posición, marco, estados, múltiples ventanas, eventos, cierre | integración básica verificada en CI; cierre de puerta A pendiente |
 | B | Dialog: selector de archivos/carpetas, guardar y confirmaciones | pendiente; elegir API asíncrona sin bloqueo |
 | C | WebView: HTML local, navegación y marco personalizado con zonas drag y botones | pendiente |
 | D | Panel: superficies hijas, composición y layout; validar necesidad frente a DOM | pendiente |
@@ -37,3 +37,7 @@ No añadir CEF, WebGPU, plugins, compatibilidad Electron, auto-update, runtime c
 ## Aplicación de referencia
 
 `besk create beekeeperstudio` genera un proyecto genérico. El repositorio de la app contendrá conexiones SQL, editor, exploración de tablas, grilla y demás UI. El framework solo aporta primitivas de escritorio.
+
+## Evidencia del incremento A
+
+La ejecución [46871785782](https://github.com/ferchd/besk/actions/runs/46871785782) de main aprobó el build, ABI y smoke básico en Windows y Ubuntu/X11. Este incremento amplía CI con cierre solicitado por el gestor de ventanas, eventos, 100 ciclos, consumo en reposo, latencia y una aplicación consumidora externa. No declarar A completado hasta verificar los nuevos jobs, versionar lockfiles, normalizar formato y comprobar cierre manual y límites de recursos. Las mediciones de CI son una línea base, no benchmarks comparativos ni pruebas de escritorio físico.

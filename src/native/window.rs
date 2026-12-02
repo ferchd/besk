@@ -228,7 +228,15 @@ impl Host {
                 self.windows.insert(id, window);
                 return Ok(json!(id));
             }
-            Command::Close { id } => return self.remove(id, false),
+            Command::Close { id } => {
+                let result = self.remove(id, false)?;
+                // JS completes explicit Close synchronously. No queued event for this
+                // ID can reach a live listener, including a racing OS close request.
+                if let Ok(mut queue) = self.events.lock() {
+                    queue.retain(|event| event.id != id);
+                }
+                return Ok(result);
+            }
             Command::Show { id } => self.window(id)?.set_visible(true),
             Command::Hide { id } => self.window(id)?.set_visible(false),
             Command::SetTitle { id, title } => {

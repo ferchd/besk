@@ -1,4 +1,10 @@
-# Validación de esta entrega
+# Validación de Besk 0.1.0
+
+## Evidencia posterior en GitHub Actions
+
+La ejecución [46871785782](https://github.com/ferchd/besk/actions/runs/46871785782) de main concluyó con éxito en Windows y Ubuntu: instalación Bun, tipos, ESLint, pruebas TypeScript y Rust, Clippy, build Release, ABI y smoke gráfico de dos ventanas. Los resultados históricos del entorno inicial aparecen abajo y no describen el estado actual. El nuevo conjunto de pruebas de ciclo de vida, consumidor y métricas aún requiere CI verde; no se han registrado resultados por anticipado.
+
+## Evidencia histórica de la primera entrega
 
 Entorno: Linux x86_64 de ejecución de ChatGPT, Node.js 22.16.0 y TypeScript 5.8.3 global. No hay Bun, Cargo, Rust, rustfmt, Clippy, ESLint, Prettier o acceso DNS al registro npm.
 
