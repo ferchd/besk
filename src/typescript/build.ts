@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const release = process.argv.includes("--release");
 const target = resolve(root, "target");
-const result = spawnSync("cargo", ["build", "--lib", ...(release ? ["--release"] : [])], {
+const result = spawnSync("cargo", ["build", "--locked", "--lib", ...(release ? ["--release"] : [])], {
   cwd: root, stdio: "inherit", env: { ...process.env, CARGO_TARGET_DIR: target },
 });
 if (result.error) throw result.error;

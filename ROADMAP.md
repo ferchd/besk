@@ -16,7 +16,7 @@ Objetivo final: competir con Electron, Tauri, BunElectron y, para casos adecuado
 
 | Incremento | Alcance | Estado |
 |---|---|---|
-| A | Window: crear/mostrar/ocultar, tamaño/posición, marco, estados, múltiples ventanas, eventos, cierre | integración básica verificada en CI; cierre de puerta A pendiente |
+| A | Window: crear/mostrar/ocultar, tamaño/posición, marco, estados, múltiples ventanas, eventos, cierre | integración nativa y consumidor verificados en CI; cierre de calidad y manual pendiente |
 | B | Dialog: selector de archivos/carpetas, guardar y confirmaciones | pendiente; elegir API asíncrona sin bloqueo |
 | C | WebView: HTML local, navegación y marco personalizado con zonas drag y botones | pendiente |
 | D | Panel: superficies hijas, composición y layout; validar necesidad frente a DOM | pendiente |
@@ -38,6 +38,19 @@ No añadir CEF, WebGPU, plugins, compatibilidad Electron, auto-update, runtime c
 
 `besk create beekeeperstudio` genera un proyecto genérico. El repositorio de la app contendrá conexiones SQL, editor, exploración de tablas, grilla y demás UI. El framework solo aporta primitivas de escritorio.
 
-## Evidencia del incremento A
+## Evidencia y puerta del incremento A
 
-La ejecución [46871785782](https://github.com/ferchd/besk/actions/runs/46871785782) de main aprobó el build, ABI y smoke básico en Windows y Ubuntu/X11. Este incremento amplía CI con cierre solicitado por el gestor de ventanas, eventos, 100 ciclos, consumo en reposo, latencia y una aplicación consumidora externa. No declarar A completado hasta verificar los nuevos jobs, versionar lockfiles, normalizar formato y comprobar cierre manual y límites de recursos. Las mediciones de CI son una línea base, no benchmarks comparativos ni pruebas de escritorio físico.
+Referencia: [main 46874825844](https://github.com/ferchd/besk/actions/runs/46874825844), commit `c66f6281`, 2026-12-02. Windows y Ubuntu/X11 verdes.
+
+| Criterio | Estado |
+|---|---|
+| Instalación real, lint, tipos y unit tests | Verificado en main |
+| Lockfiles Bun y Cargo | Recuperados de CI; ambos sistemas generaron bytes idénticos; incorporados, nuevo CI congelado pendiente |
+| Formato integral | Pendiente de aplicar y exigir diff cero; CI captura un parche reproducible |
+| Build Windows y Linux, ABI, smoke | Verificado |
+| Eventos, cierre externo, 100 ciclos, reentrancia, consumidor | Verificado |
+| CPU, RSS, primera creación y Show, latencia p50/p95 | Registrado en VALIDATION.md; no es arranque completo ni primer frame |
+| Revisión de errores y recursos | Revisada; limitaciones documentadas |
+| Cierre manual en escritorio físico | Pendiente de evidencia humana |
+
+No confundir cierre externo automatizado con interacción humana en un escritorio físico. No cerrar A ni empezar B hasta satisfacer los criterios pendientes. macOS y Wayland nativo no son objetivos de A.
