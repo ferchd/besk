@@ -51,6 +51,6 @@ Referencia: [main 46874825844](https://github.com/ferchd/besk/actions/runs/46874
 | Eventos, cierre externo, 100 ciclos, reentrancia, consumidor | Verificado |
 | CPU, RSS, primera creación y Show, latencia p50/p95 | Registrado en VALIDATION.md; no es arranque completo ni primer frame |
 | Revisión de errores y recursos | Revisada; limitaciones documentadas |
-| Cierre manual en escritorio físico | Pendiente de evidencia humana |
+| Cierre manual en escritorio físico | Windows: apertura y redimensionado comprobados por el mantenedor, con defecto visual no bloqueante [#4](https://github.com/ferchd/besk/issues/4); resto de comprobaciones y Linux físico pendientes |
 
 No confundir cierre externo automatizado con interacción humana en un escritorio físico. No cerrar A ni empezar B hasta satisfacer los criterios pendientes. macOS y Wayland nativo no son objetivos de A.

@@ -41,6 +41,14 @@ CI pasa a bun install --frozen-lockfile y Cargo a --locked. Rust se fija a 1.100
 
 En Windows 10/11 x64 y una sesión Linux X11 real: compilar con bun install --frozen-lockfile y bun run build:release, generar app con besk create native-reference, instalar y ejecutar. Mover/redimensionar con ratón, minimizar/restaurar/maximizar, cerrar con botón del sistema y comprobar salida natural. Registrar commit, SO, hardware, fecha, resultado y anomalías. Probar adicionalmente SetFrame(false) y cierre programático, sin exigir barra personalizada. No declarar aprobado sin evidencia real.
 
+### Evidencia manual parcial — 2026-12-02
+
+El mantenedor ejecutó la aplicación native-reference en un escritorio Windows y confirmó que la ventana abre y se puede redimensionar. Durante un redimensionado rápido se observan regiones rectangulares negras y blancas en el área cliente (captura aportada en la conversación de desarrollo). Registrado como defecto visual no bloqueante [#4](https://github.com/ferchd/besk/issues/4), causa aún no demostrada. No se confirma si desaparece al terminar de redimensionar. No se han confirmado los demás pasos manuales, revisión física Linux ni commit exacto de la prueba. No se declara la puerta A cerrada.
+
+### Formato multiplataforma
+
+CI 46876073434 pasó en Ubuntu, pero Windows reportó diez archivos TypeScript con diferencias Prettier, incluidos archivos que ya estaban formateados. La política anterior permitía conversión CRLF en checkout. Se fija LF mediante .gitattributes y endOfLine en Prettier; se mantiene el control de formato obligatorio. La corrección debe verificarse en CI.
+
 ## Historial
 
 La entrega inicial solo ejecutó pruebas simuladas del SDK; PR #1 corrigió checkout SHA-256; PR #2 corrigió empaquetado local y visibilidad asíncrona del SO. Las ejecuciones anteriores fallidas permanecen en GitHub.
